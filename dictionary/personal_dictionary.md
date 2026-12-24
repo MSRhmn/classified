@@ -140,6 +140,7 @@ Words and expressions I want to remember. Entries use the base form where possib
 - **opt** - choose one option, often from several.
 - **orchestration** - the coordination of several parts or activities to achieve a result.
 - **outbound** - going out from a place, system, or organisation.
+- Obligation – duty, commitment, responsibility
 
 ## P
 
@@ -186,6 +187,7 @@ Words and expressions I want to remember. Entries use the base form where possib
 - **strung** - past tense or past participle of “string”; for example, lights can be strung across a room.
 - **subsequent** - coming after something else.
 - **substantial** - large or significant in amount, size, or importance.
+- Statutory – required, permitted
 
 ## T
 
