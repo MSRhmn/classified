@@ -1,9 +1,11 @@
 # Git Documentation
 
+# Replace values in angle brackets with real paths, branch names, or commit IDs.
+
 configuration:
-  - git config --global user.name <full_name>
-  - git config --global user.email <username@email.com>
-  - git config --global init.defaultBranch <branch_name>
+  - git config --global user.name "Your Name"
+  - git config --global user.email "you@example.com"
+  - git config --global init.defaultBranch main
   - git config --global gpg.format ssh # Specifying to git to use ssh key as signed key.
   - git config --global user.signingkey /PATH/TO/.SSH/KEY.PUB # Adding the ssh key path to use for signing commits.
   - git config --global commit.gpgsign true # To sign all commits by default in local repositories.
@@ -15,13 +17,14 @@ tracking:
 
   # initializing and staging.
   - git init # Intializing git repository.
-  - git status # Checking the status of files in local and remote repo.
+  - git status # Show the working tree and staging area status.
   - touch .gitignore # Creating ".gitignore" file and then putting file/dir names in there, which won't be tracked.
-  - git add <file_name> | . | -A | # "." adds current working directory files/dirs, "-A" adds all, doesn't matter which dir you are on the working directory.
+  - git add <path> # Stage a specific file or directory.
+  - git add . # Stage changes under the current directory.
+  - git add -A # Stage all tracked and untracked changes; run from the repository root to stage everything.
   - git add -p <file_name> # For interactve staging in repository.
   - git restore --staged <filename> # Removing files from staging area.
-  - git restore <filename> # Discard changes to unstaged file in working directory. Basically same as "git checkout <file_name>".
-  - git checkout <file_name> # Undoing changes to unstaged file in working directory.
+  - git restore <path> # Discard unstaged changes to a file. This overwrites those changes.
   - git stash # Stashing changes in the working directory to do other works.
   - git stash pop # Retrieving stashed changes in the wroking directory.
 
@@ -30,27 +33,29 @@ tracking:
   - git commit -m <message> # Commiting changes and writing a quick shorte message.
   - git commit --amend -m <message> # Changing a bad commit message that is accidently happened, it also changes the commit hash. Try only if commits are not pushed to remote or it will cause conflicts.
   - git commit --amend # Adding newly staged changes to last commit without making a new commit, but it does changes the commit hash.
-  - git cherry-pick <commit_hash> | <commit_hash> <commit_hash> # Taking one or two commits from a different branch and applying the same changes to the current branch rather than merging whole branch. Yes, it is also changes the commit hash/hashes.
-  - git reset <commit_hash> # Moves the current branch HEAD to specific commit also removes all the previous staged files.
-  - git reset --soft <commit_hash> # Moves the current branch HEAD to specific commit but remains the previously staged files.
-  - git reset --hard <commit_hash> # Moves the current branch HEAD to specific commit also removes all the changes that are made.
+  - git cherry-pick <commit> # Apply one existing commit to the current branch.
+  - git cherry-pick <commit1> <commit2> # Apply multiple commits in the given order.
+  - git reset <commit> # Move HEAD and reset the index; keep working-tree changes unstaged.
+  - git reset --soft <commit> # Move HEAD while keeping the index and working tree unchanged; current changes remain staged.
+  - git reset --hard <commit> # Reset HEAD, index, and tracked working-tree files. Destructive: discards tracked uncommitted changes; untracked files remain.
   - git revert <commit_hash> # It makes a new commit by undoing a specific commit that has passed to it as argument.
   - git tag -a v1.0 # Annotated tag of a specific point of commit.
   - git tag # for listing tags.
   - git tag -d v1.0 # deleting a tag.
   - git push origin <tag_name> # Pushing git tags in remote repo.
   - git rm --cached <file_name> # Stop tracking a file in the working directory, but keep it in the file system.
-  - git clean -df # Removing untracked directories and files from the working directory.
+  - git clean -ndf # Preview untracked files and directories that git clean -df would remove.
+  - git clean -df # Remove untracked files and directories. Destructive: review the preview first.
 
   # Logging and changes
-  - git reflog # Sort of a garbage collection of the commits. The many times HEAD has changed through all the branches. Life-Saver **
+  - git reflog # Show recent updates to HEAD and other references; useful for finding commits after branch or reset changes.
   - git log # Checking the previous commits with commit hashes.
   - git log --oneline # Checking the previous commits with commit hashes in short format.
   - git log --all --graph --decorate # Shows a nice and clean graph of git commits from all branches.
-  - git diff # shows defference between previous and new change to the repo that hasn't added to the staging area.
-  - git diff <file_name> # shows defference between previous and new change to specific file that hasn't added to the staging area.
-  - git diff --cached <file_name> # shows defference between last commit and new changes.
-  - git diff <commit_hash> # shows defference between previous and new change to the files in specific commit timeline.
+  - git diff # Compare unstaged working-tree changes with the index.
+  - git diff -- <path> # Show unstaged changes for one path.
+  - git diff --cached # Compare staged changes with HEAD.
+  - git diff <commit1> <commit2> # Compare two commits.
   - git blame <file_name> # Debugging a specific file by lines and who was responsible for specific commit.
   - git show <commit/tag> # Shows a specific commit or tag in human readable way.
 
@@ -58,30 +63,31 @@ tracking:
   - git init --bare # initializing this command on remote directory to make the dir as bare repo.
   - git remote add origin <path> # adding local repo into remote location.
   - git remote remove origin # removing remote location from the local repo.
-  - git push -u origin <branch_name> # pushing a new local branch into remote repository for the first time. "-u" is short form of "--set-upstream-to".
+  - git push -u origin <branch_name> # Push the branch and set its upstream; -u is short for --set-upstream.
   - git push origin <branch_name> # pushing changes into remote repository branch.
   - git fetch --all # fetching changes from remote repo to local.
-  - git pull origin <branch_name> # checking remote repository branch, if it is updated.
-  - git clone </path/repo_name> # cloning a repository from remote location.
-  - git clone </path/repo> --shallow # Cloning the latest snapshot of the repository.
+  - git pull origin <branch_name> # Fetch and integrate that remote branch into the current branch.
+  - git clone <repo_url_or_path> # Clone a repository.
+  - git clone --depth 1 <repo_url_or_path> # Make a shallow clone containing one commit of history.
   - git remote -v # checking information about remote location of the repository.
 
   # Branching
   - git branch # lists all of the local branches.
   - git branch -a # Checking all the branches that are local and remote. "-a" is short of "--all" option.
   - git branch <name> # create new branch. Some convention to create branches follows: "dev/query-inputs", "feature/user-bot".
-  - git checkout <branch_name> # checking out in new branch.
-  - git checkout -b <branch_name> # creating and checking out in new branch at the same time.
-  - git checkout <origin/branch_name> # to take a quick peek at an upstream branch, check it out directly.
-  - git checkout <remote_branch_name> # creating local branch from remote branch to work with it.
-  - git branch --merged # Checking out if there is any branch merged with the master.
+  - git switch <branch_name> # Switch to an existing local branch.
+  - git switch -c <branch_name> # Create and switch to a new branch.
+  - git switch --detach origin/<branch_name> # Inspect a remote-tracking branch without creating a local branch.
+  - git switch --track -c <branch_name> origin/<branch_name> # Create a local branch that tracks the remote branch.
+  - git branch --merged # List branches already merged into the current branch.
   - git merge <branch_name> # merging branch with the master.
   - git branch -d <branch_name> # to delete a local branch.
   - git push origin -d <branch_name> # to delete a branch from remote.
 
 
 troubleshooting:
-  - rm -f .git/index.lock | .git/ORIG_HEAD.lock # if there is an error because of index or ORIG_HEAD .lock file.
+  # If Git reports a lock file, first confirm no Git process is running. Remove only the specific stale lock file.
+  - rm .git/index.lock # Example only: run after confirming the lock is stale and no Git process is active.
 
 
 resources:

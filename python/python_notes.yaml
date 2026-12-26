@@ -218,26 +218,22 @@ Modules:
     json.dump(data, file, indent=4)
 
   PIP (Python Package Manager):
-  - python -m pip install [package_name] # Install a package.
-  - pip install --upgrade pip # Update the pip.
-  - pip list # Check all the packages.
-  - pip list --outdated # Check outdated packages.
-  - pip install --upgrade [package_name] # Update a specific package.
-  - (pip list --outdated --format=freeze | grep -v '^\-e' | cut -d = -f 1  | xargs -n1 pip install -U) # Upgrade all the python packages with pip.
-  - pip --help # Show help for pip packages.
+  - python -m pip install <package_name> # Install a package into the Python interpreter used by python.
+  - python -m pip install --upgrade pip # Upgrade pip for that interpreter.
+  - python -m pip list # List packages installed for that interpreter.
+  - python -m pip list --outdated # Review packages that have newer versions.
+  - python -m pip install --upgrade <package_name> # Upgrade one selected package.
+  - python -m pip --help # Show pip help.
 
   venv:
     - python -m venv .venv # Create virtual environment.
     - source .venv/bin/activate # Activate the environment.
     - deactivate # Deactivate the environment.
-    - pip freeze > requirements.txt # Export all installed packages and their version to requirements file.
-    - pip install -r requirements.txt # Install required packages from the requirements file.
+    - python -m pip freeze > requirements.txt # Export installed package versions to a requirements file.
+    - python -m pip install -r requirements.txt # Install packages from the requirements file.
 
   pytest:
     # The name of a test file is important; it must start with test_. When we ask pytest to run the tests we’ve written, it will look for any file that begins with test_, and run all of the tests it finds in that file.
     # Any function that starts with test_ will be discovered by pytest, and will be run as part of the testing process.
     # pytest with no command line argument will test all the files from current and sub directory, while with a test file name; it will just test that specific file.
-    - @pytest.fixture # Function that generates resource, which is used by multiple functions on that this decorator can be used.
-
-  requests:
-    - 
+    # Example decorator: @pytest.fixture. It provides a reusable resource to a test.

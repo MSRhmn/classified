@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# Reference notes, not a runnable script. Replace example paths and names before use.
+
 # A shell is a command interpreter that exposes to the user an interface to work with the underlying operating system/kernel.
 
 
@@ -13,7 +15,7 @@ who # check users who are currently logged in.
 lastlog -u username # to check last login for security purpose.
 uptime # checking the systems uptime.
 date # Checking the date on the system.
-df # Checking the current amount of free space on disk drives.
+df -h # Show filesystem disk usage with human-readable sizes.
 
 
 # Tree Navigation
@@ -23,46 +25,48 @@ df # Checking the current amount of free space on disk drives.
 ../.. # backwarding directories.
 * #to mark all the files or directories.
 pwd # Prints current working directory
-cd | <path> # Changing directory paths in the Tree. "cd" self changes path into users home.
+cd # Change to the current user's home directory.
+cd <path> # Change to the specified directory.
 ls -lahit # "-i" stands for inode, which is metadata about the data. "t" option sorts the result by file modification time. "h" ddisplays file sizes in human readable format rather than in bytes.
-pushd <dir_name>  # login into new session without exiting previous session.
-popd  # exiting out from a newly created session.
+pushd <dir_name> # Change directory and save the previous directory on the stack.
+popd # Return to the directory at the top of the directory stack.
 Ctrl - Alt - F1 | F6 # Checking virtual terminals or virtual consoles.
 Alt - F7 # Return to graphical desktop env.
 
 
 # File/Directory Manipulation
 
-touch <file_name>
-touch <file-name-{1..20}.ext> # Creating multiple files in a single command.
-echo <string> > <file_name> # Adding echo output to a new file. ">>" can be use to append echo in the existing file.
-mv
-cp
-cp -r
-rm
-rm -r # Removing files and directories recursively.
-mkdir
-mkdir -p <dir/subdir> # Creating nested directories.
-rmdir
-ln </file_location> <location/file_name> # Hard links are only available for files not directories and doesn't support over "not identical" storage device. It creates a copy of the file.
-ln -s </file/dir_location> <location/file_name> # creating symbolic links for files or directory. Use absolute paths to create links to avoid broken links. Can be moved symlinks to any storage device.
+touch <file_name> # Create an empty file or update its timestamps.
+touch file-{1..20}.txt # Create twenty numbered files in Bash.
+printf '%s\n' 'text' > new_file.txt # Write text to a file, replacing its contents; use >> to append.
+mv <source> <destination> # Move or rename a file or directory.
+cp <source> <destination> # Copy a file.
+cp -r <source_directory> <destination_directory> # Copy a directory and its contents.
+rm <file_name> # Remove a file. Check the path before running.
+rm -r <directory> # Remove a directory and its contents recursively. Destructive: check the path first.
+mkdir <directory_name> # Create a directory.
+mkdir -p <parent>/<child> # Create nested directories, including missing parents.
+rmdir <empty_directory> # Remove an empty directory.
+ln <existing_file> <new_link> # Create a hard link to the same file data; hard links cannot cross filesystems.
+ln -s <target_path> <new_link> # Create a symbolic link; relative targets are resolved from the link's directory.
 
 
 # Reading/Editing Files
 
-cat > <file_name>  # creating files from the command line.
-cat <file_name> <file_name2> | less  # reading multiple files together.
-less
-tail -f <file_name> # reads file with any current update with in the file.
+cat > new_file.txt # Create or replace a file from typed input; press Ctrl+D to finish.
+cat <file1> <file2> | less # Read multiple files with paging.
+less <file_name> # Read a file with paging.
+tail -f <file_name> # Follow new lines appended to a file.
 
   # The find command
 
-  find . # finds all of the files and folders of current directory.
-  find . -type df -(i)name 'directory name | filename* | *.ext' # reads all the directories and files, specific with name or extension name, (i) is for case insensitive option.
-  find . -type f -mmin +1 -mmin -5 # find files that modified more than 1 minute ago and less the 5 minute.
-  find . -type f -mtime -7 # refers files that are modified by in day.
-  find . -size +5MGk # returns size of the files.
-  find . -empty # to check what files are empty.
+  find . # Find files and directories under the current directory.
+  find . -type f -name '*.log' # Find files whose names match a case-sensitive pattern.
+  find . -type d -iname 'cache' # Find directories by name, ignoring case.
+  find . -type f -mmin +1 -mmin -5 # Find files modified between one and five minutes ago.
+  find . -type f -mtime -7 # Find files modified within the last seven 24-hour periods.
+  find . -type f -size +5M # Find files larger than 5 MiB (GNU find).
+  find . -empty # Find empty files and directories.
 
 crontab -l # checking users cronjobs
 crontab -e # editing users cronjobs
@@ -71,34 +75,32 @@ crontab -e # editing users cronjobs
 # Users and Groups
 
 sudo # super users do, sudoers permission.
-sudo -s # to become root. "-s" stands for set.
-sudo su # god mode, switching users without loging out from current session.
-useradd -m <user_name> # to add a new user and creating home directory. It also creates a new group for the user.
-passwd <user> # to give the user a password.
-usermod -s /bin/bash <user> # giving the user permission in bash.
-su <user_name> # to switch user.
-passwd <user> # to change user password from the root account.
-passwd # to change current user password.
-passwd -l <user> # locking a user from login.
-passwd -u <user> # unlocking the user to set free.
-userdel <username> # to delete an user.
-groupadd <group_name> # adding a new group.
-groudel <group_name> # deleting a group.
-usermod -a -G <group_name> # adding existing user to a new group "-a" for append, "-G" for secondary group name.
+sudo -i # Start a root login shell.
+sudo useradd -m <user_name> # Add a user and create their home directory.
+sudo passwd <user_name> # Set or change a user's password.
+sudo usermod -s /bin/bash <user_name> # Set a user's login shell.
+su - <user_name> # Switch users and load that user's login environment.
+sudo passwd <user_name> # Change another user's password as an administrator.
+passwd # Change the current user's password.
+sudo passwd -l <user_name> # Lock a user's password.
+sudo passwd -u <user_name> # Unlock a user's password.
+sudo userdel <user_name> # Delete a user account; this does not remove their home directory by default.
+sudo groupadd <group_name> # Create a group.
+sudo groupdel <group_name> # Delete a group.
+sudo usermod -aG <group_name> <user_name> # Add a user to a supplementary group while preserving existing group memberships.
 
 # Checking the system users groups and credentials status.
   
-  cat /etc/sudoers # checking sudoers.
-  visudo /etc/sudoers # **important** must be edited with "visudo" or it might break the sudoers file and system can be locked.
-  cat /etc/passwd | grep -E "(root|user)"
-  cat /etc/group | grep -E "(root|user)"
-  cat /etc/shadow | grep -E "(root|user)"
+  sudo visudo -c # Validate sudoers syntax.
+  sudo visudo # Edit sudoers with syntax validation before saving.
+  getent passwd <user_name> # Look up a user account.
+  getent group <group_name> # Look up a group.
 
 
 # Permissions
 
-chown username: <file/directory_name>
-chmod 444 <file_name>
+sudo chown <user_name>:<group_name> <path> # Change file ownership.
+chmod 644 <file_name> # Example: owner can read/write; group and others can read.
 user, group, everybody
 rwx, rwx, rwx
 421, 421, 421
@@ -114,11 +116,11 @@ poweroff
 reboot
 man
 history
-history -c # clears history only for the current session.
+history -c # Clear the current shell's in-memory history list.
 history | less
 ctrl + r  # to serach recent commands.
 
 
-# Debian Package manger
+# Debian Package Manager
 
-sudo apt search  <package_name> # Searching a specific package in the apt repository.
+sudo apt search <package_name> # Search configured APT repositories for a package.
