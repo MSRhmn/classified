@@ -1,28 +1,27 @@
 # SAA-C03: Compute and Storage
 
-## S3(Simple Storage Solution)
+## Amazon S3 (Simple Storage Service)
 
-- Can be use to store static data like text file, image file, videos, any file type but not Operating System or use as Databases.
+- S3 stores objects such as documents, images, videos, backups, and machine images. It is object storage, not a block device or a database engine.
 - Total volume of data and number of objects is unlimited in S3.
-- Objects can be maximum at 5TB in size.
-- S3 Bucket is similar to folder in storage system. All AWS accounts share the S3 namespace. Each S3 namespace is globally unique.
-- S3 stores data as a key-value pair system. File name will be key and files data will be the value.
-- S3 Bucket also has a version ID which is important for storing multiple version of a project.
+- An object can be up to 50 TB. Multipart upload is required for objects larger than 5 GB; see [S3 object and multipart upload limits](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html).
+- A bucket is a container for objects. In the general-purpose bucket global namespace, bucket names must be globally unique; AWS also offers account regional namespaces.
+- S3 stores objects identified by keys. An object includes its data and metadata; a key is not necessarily a filesystem path.
+- In a versioning-enabled bucket, each object version has a version ID.
 - Metadata which is data about the data that is stored in S3 Bucket. (i.e. content-type, last-modified)
 
 ### Securing Data with S3 Block Public Access
 
-- S3 Buckets are private by default (including all objects within it). Buckets has to allow public access on both bucket and its objects in order to make the bucket public.
-- Individual objects can be public by using Object ACLs.
-- Entire bucket can be public using S3 bucket policy.
+- New buckets and their objects are private by default. Public access also depends on account and bucket Block Public Access settings.
+- Where ACLs are enabled and public access is permitted, an object ACL can grant public access. A bucket policy can also grant public access, subject to Block Public Access settings.
 - S3 scales automatically with demand.
 
 ### S3 Versioning
 
-- All versions of objects are stored in S3. This includes all writes even deleted objects. Once enabled cannot be disabled. Only suspend is allowed.
+- Each write creates a new version. A normal delete inserts a delete marker; it does not permanently remove previous versions. Once enabled, versioning can be suspended but not returned to the unversioned state.
 - It is a great backup tool.
 - Can be integrated with lifecycle rules.
-- Multi Factor Authentication supports for securing data.
+- MFA Delete can require multi-factor authentication for permanently deleting object versions or changing the bucket's versioning state. It is separate from ordinary MFA sign-in.
 
 ### S3 Classes
 
@@ -49,56 +48,56 @@
 
 #### S3 Objects Lock
 
-- S3 Object Lock, uses to store objects using write once, read many (WORM) model.
-- S3 Object Lock, can be used in a individual objects or across the bucket as a whole.
+- S3 Object Lock provides write-once, read-many (WORM) retention for object versions.
+- Object Lock settings apply to object versions. A bucket can also have default retention settings for new versions.
 
 - S3 Object Lock, comes with two modes (governance mode and compliance mode):
-  - Governance Mode - Users can't overwrite or delete and object version or alter it's lock settings unless they have special permissions.
-  - Compliance Mode - A protected object version cannot be overwritten or deleted by any user, including the root user account in AWS.
+  - Governance mode - Users cannot overwrite or delete a protected object version or change its lock settings unless they have the required permissions and bypass governance retention.
+  - Compliance mode - A protected object version cannot be overwritten or deleted by any user, including the AWS account root user, before its retention period expires.
 
 #### S3 Glacier Vault Lock
 
 - S3 Glacier Vault Lock helps you to easily deploy and enforce compliance controls for individual S3 Glacier vaults with a Vault Lock policy. You can specify controls such as "write once read many" (WORM) in a Vault Lock policy and lock the policy from future edits. Once locked, policy can no longer be changed.
 
-### S3 Ecncryption
+### S3 Encryption
 
 #### Encryption in transit
 
 - SSL/TLS
 - HTTPS
 
-#### Encryption at REST
+#### Encryption at rest
 
 ##### Server Side Encryption
 
 - SSE-S3 (AES 256-bit)
 - SSE-KMS (KMS Managed Keys)
-- SSE-C (Customer Managed)
+- SSE-C (customer-provided encryption keys)
 
 ##### Client Side Encryption
 
-- User enforce to encrypt files before uploading to S3.
+- Client-side encryption means encrypting data before sending it to S3; the client or an associated key-management system handles the encryption keys.
 
 ##### Enforcing Encryption with a Bucket Policy
 
-- A bucket policy can deny all PUT request that don't include x-amz-server-side-encryption parameter in the request header.
+- A bucket policy can deny uploads that do not meet the bucket's required encryption conditions. With default server-side encryption, an explicit encryption request header is not always required; validate the exact policy condition before enforcing one.
 
 ### S3 Performance
 
 - Prefix - bucketname/folder/subfolder/file.txt > /folder/subfolder
-- 3500 PUT/COPY/POST/DELETE and 5500 GET/HEAD request per second, per prefix.
-- More prefix means more speed, if there is 2 prefixes achieving object request will be 11000 per second.
-- Objects that are encrypted in S3 with SSE-KMS has limit to uploading/downloading objects. It is region specific, it's either 5500, 10000 or 30000 request per second.
+- S3 supports at least 3,500 PUT/COPY/POST/DELETE or 11,000 GET/HEAD requests per second per partitioned prefix. S3 scales gradually as request rates rise; see [S3 performance guidance](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html).
+- Distributing requests across prefixes can increase aggregate throughput, but the result depends on traffic patterns and how quickly S3 scales.
+- SSE-KMS requests are also subject to AWS KMS request quotas, which vary by Region and can be increased in some cases.
 - Multipart uploads for uploading files to increase performance. Should be used for any files that is over 100 MB, required for file over 5 GB.
-- Use S3 byte-range fetches to download files from S3 for increase perfromance.
+- Use byte-range requests to download parts of an object in parallel when the workload benefits from parallel reads or partial retries.
 
 ### S3 Replication
 
 - Replicate objects from one bucket to another. Supported for both cross region and same region replication.
 - Objects in a existing bucket are not replicated automatically.
-- Delete markers are not replicated by default. But can be turn that on as an option.
+- Delete markers are not replicated by default in S3 replication; delete-marker replication can be enabled in supported replication configurations.
 
-## EC2(Elastic Compute Cloud)
+## Amazon EC2 (Elastic Compute Cloud)
 
 - https://instances.vantage.sh/ (EC2 Instance Info)
 
@@ -115,46 +114,47 @@
 
 - On-Demand Instances - short time workload, testing, predictable pricing, pay by hour or second, depending on the type of instance. Without paying any upfront.
 
-- Reserved Instances (1 & 3 years) - Application with steady state or predictable usage or application that require reserved capacity. Make upfront to reduce compute cost. Up to 72% discount on hourly charge. Reserved instances can be scheduled for a time and it is regional.
+- Reserved Instances - A one- or three-year pricing commitment for eligible EC2 usage. The discount depends on payment option, instance attributes, and scope; regional and zonal scopes have different benefits.
 
-  - Standard Reserved Instances - Long workloads, up to 72% off on-demand price.
+  - Standard Reserved Instances - Lower-cost commitment with less flexibility to change instance attributes.
 
-  - Convertible Reserved Instances - Long workloads with flexible instances, up to 54% off on-demand price. Has ability to change reserved instances type greater or equal value.
+  - Convertible Reserved Instances - A commitment with options to exchange for eligible configurations of equal or greater value.
 
-- Spot Instances - Short workloads with urgent capacity, cheap, can lose instances (less reliable). Use cases high performance computing, big data analytics, CI/CD pipeline, containerized. Can't be used in persistent workloads, databases or in critical jobs. Save upto 90%. For terminating persistent spot request user have to go and cancel the spot request first then terminate the instances. A "Spot Fleet" is a collection of "Spot Instances" and (optionally) "On-Demand Instances". Spot Fleet will try and match the target capacity with the price restraints, can be configured with multiple pools. You can block spot instances from terminating by using "Spot Block".
+- Savings Plans are another pricing commitment for eligible compute usage; compare them with Reserved Instances for the workload.
+
+- Spot Instances use spare EC2 capacity at a discount and can be interrupted when AWS needs the capacity. They suit interruption-tolerant workloads such as batch processing, CI/CD, and distributed compute. Stateful or critical workloads can use Spot when designed to handle interruption and recover safely. Spot price and discount vary; use a service such as EC2 Fleet or Spot Fleet to request capacity across pools.
 
 - Dedicated Hosts
   - Compliance - Regulatory requirements that may not support multi-tenant virtualization.
-  - Licensing - Greate for licensing that doesn't support multi-tanant or cloud deployment.
-  - On-Demand - Can be purchase for on-demand (hourly).
-  - Reserved - Can be purchased as a reservation for up to 70% off the on-demand price.
+  - Licensing - Dedicated Hosts can help meet licensing requirements that depend on physical sockets or cores. Confirm eligibility with the software vendor and AWS documentation.
+  - On-Demand - Available without a long-term reservation.
+  - Reserved - A reservation can reduce the price in exchange for a commitment; check current pricing and terms.
 
 ### Security Groups and Bootstrap scripts
 
-- Security groups are virtual firewall for ec2 instances. By default, everything is blocked.
-- All inbound traffic is blocked and outbound traffic is allowed in by default.
-- Security groups can be attached to multiple instances also instances can have multiple groups attached to it.
+- Security groups are stateful virtual firewalls for network interfaces. A new security group blocks inbound traffic and allows outbound traffic by default; the default VPC security group also allows inbound traffic from resources associated with that same group.
+- A security group can be associated with multiple network interfaces, and a network interface can have multiple security groups.
 - Security groups live outside the EC2 instances.
 - Security groups are stateful.
-- User data is bootstrap scripts.
-- Bootstrap scripts runs at instance boot time and it has root level permission. It passes user data to ec2 instance. Can be use to install applications like web servers and database.
-- Meta data is data about data, in this case it is data about the ec2 instances.
-- Bootstrap scripts aka "user data" can be use to access metadata.
+- EC2 user data can provide bootstrap commands or configuration to an instance at launch.
+- On Linux, cloud-init commonly runs EC2 user data commands with root privileges when an instance launches. Behavior depends on the AMI and configuration.
+- Instance metadata is information about an EC2 instance, such as its instance ID and networking details.
+- Code running on an EC2 instance can query the instance metadata service. Prefer IMDSv2 and avoid exposing metadata responses to untrusted processes.
 
 ### EC2 Networking
 
 - ENI (Elastic Network Interface) - For basic, day to day networking.
 - EN (Enhanced Networking) - Uses single root i/o virtualization (SR-IOV) to provide high performance. Depending on instance type, Enhanced Networking can be enabled using
-  - ENA (Elastic Network Adapter) - Supports network speeds upto 100 Gbps for supported instance types.
+- ENA (Elastic Network Adapter) - Provides enhanced networking on supported instance types; bandwidth depends on the instance type.
   - VF (Intel 82599 Virtual Function Interface) - Supports network speeds upto 10 Gbps for supported instance types. Typically used on older instances.
 - EFA (Elastic Fabric Adapter) - accelerates high performance computing (HPC) using os-bypass and machine learning applications.
 
 ### EC2 Placement Group
 
-- Only certain types of instances can be launched in a placement group (e.g., compute optimized, GPU, memory optimized, storage optimized).
+- Placement group support and limits vary by instance type and placement group strategy. Check the current EC2 documentation for the selected instance type.
 - AWS recommends homogenous instances within cluster placement groups.
 - Placement group merging is not allowed.
-- To move a existing instance to placement group first the instance need to be in stopped state. Moving and removing instances using AWS CLI or AWS SDKs but not available via console yet.
+- Some placement-group changes require stopping an instance and using the EC2 API or CLI. Check the current procedure and instance-type constraints before changing a running design.
 
   - Cluster - Grouping of instances with a single availability zone. Recommended for applications that need low latency or high network throughput or both.
 
@@ -177,10 +177,10 @@
 
 ### EBS Volume Types
 
-- Storage volumes that can attach to ec2 instances.
+- Block storage volumes that can attach to supported EC2 instances.
 - Automatically replicated within a single availability zone to protect against hardware failure.
 - Designed for mission critical data like production workloads.
-- Dynamically increase capacity and change the volume type with no downtime or performance impact in live system.
+- EBS Elastic Volumes operations can change supported volume sizes, types, and performance settings while a volume is attached. Monitor the modification and workload because performance can vary during the change.
 
 - SSD(Solid State Disk):
 
@@ -192,18 +192,17 @@
   - General Purpose SSD (gp3):
     - Predictable 3000 IOPS baseline performance and 125 MiB/s regardless of volume size.
     - Ideal for applications that require high performance at a low cost, such as MySQL, cassandra, virtual desktops and Hadoop analytics.
-    - the performance of gp3 4 times faster than max throughput of gp2 volumens.
+    - gp3 can provide higher throughput than gp2; current maximums depend on the volume configuration and attached instance.
 
   - Provisioned IOPS SSD (io1):
     - Suitable for latency sensitive and OLTP applications
-    - 50 IOPS per GiB and Upto 64,000 IOPS per volume.
-    - Use case if there is need more than 16000 IOPS for both io1 and io2.
-    - Designed for I/O-intensive applications, large database and latency sensitive workloads.
+    - Provisioned IOPS and throughput depend on volume size, volume settings, and the attached instance.
+    - Designed for I/O-intensive and latency-sensitive workloads.
 
   - Provisioned IOPS SSD (io2):
     - Suitable for latency sensitive and OLTP applications
-    - 500 IOPS per GiB and Upto 64,000 IOPS per volume.
-    - 99.999% durablity instead of 99.9%
+    - Supports higher IOPS and throughput configurations than io1 on supported Nitro-based instances.
+    - Designed for 99.999% volume durability.
 
 - HDD (Hard Disk Drive):
 
@@ -222,18 +221,18 @@
 
 ### Volumes and Snapshots
 
-- Volumes exist on EBS where Snapshots exist on S3.
+- EBS snapshots are stored in AWS-managed S3 infrastructure; they are not ordinary objects that you manage directly in an S3 bucket.
 - Snapshots are point-in-time photographs of the volumes and are incremental in nature.
-- Fisrt snapshot will take some time to create. For consistent snapshot, stop the instance and detach the volume.
+- The first snapshot can take longer because it copies the volume's data; later snapshots are incremental. For application-consistent backups, quiesce or stop the application as appropriate before taking the snapshot.
 - Snapshots can be shared between AWS accounts as well as between regions, but first it needs to be copied in target region.
 - EBS volumes can be resized in the fly as well as changing of the volume types.
 
 ### AMIs EBS vs Instance Store
 
 - Instance store volumes are sometimes called ephemeral storage.
-- Both EBS volume and instance store can be rebooted without losing data.
-- Instance store cannot be stopped, if the underlying hardware fails then the data will be lost.
-- By default, both root volumes will be deleted on termination. However, with EBS volume there is a option to tell AWS to keeps the volume after instance termination.
+- EBS data persists across an instance reboot. Instance-store data generally survives a reboot on the same instance, but is lost when the instance is stopped, hibernated, terminated, or its underlying host fails.
+- Instance-store data is lost when the instance is stopped, hibernated, or terminated, or if the underlying host fails.
+- An EBS root volume is configured for deletion on termination by default, but this can be changed. Instance-store root volumes do not persist after instance termination.
 - An AMI is just a blueprint for EC2 instance.
 
 ### Volume Encryption
@@ -256,17 +255,15 @@
 
 - Preserves the in-memory (RAM) data on persistent storage (EBS).
 - Much faster in boot up because there is no need to reload the operating system.
-- Instance RAM must be less than 150 GB.
-- Instance families include C3, C4, C5, M3, M4, M5, R3, R4 and R5 (CMR Group).
-- Available for Windows, Amazon Linux 2 AMI and Ubuntu.
-- Instances can't be hibernated for more than 60 days.
-- Available for On-Demand instances and Reserved instances.
+- Linux instances must have less than 150 GiB of RAM; Windows instances must have no more than 16 GiB.
+- Hibernation requires an EBS-backed instance with an encrypted, sufficiently large root volume, a supported instance type, and a supported AMI. See [EC2 hibernation prerequisites](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html).
+- An instance cannot remain hibernated for more than 60 days. Hibernation is available for eligible On-Demand and Spot instances, not a separate Reserved Instance purchase type.
 
 ### Elastic File System(EFS)
 
 - Highly scalable shared storage using NFS.
 - Supports the Network File System version 4(NFSv4) protocol.
-- Only pay for the storage that in use (no pre-provisioned required).
+- With Elastic throughput, pay for storage used and throughput consumed without provisioning throughput in advance. Other throughput modes have different billing models.
 - Can scale upto petabytes.
 - Supports thousands of concurrent NFS connection.
 - Data is stored accross multiple AZs within a region.
@@ -274,7 +271,7 @@
 
 ### FSx
 
-- Centralized storage solution across multiple AZs for Windows as well as for Linux.
+- Amazon FSx includes managed file systems with different protocols and deployment options. Availability Zone and operating-system support depend on the FSx service type.
 
 #### EFS
 
