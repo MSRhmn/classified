@@ -1,13 +1,14 @@
 # AWS Certified Solutions Architect Associate SAA-C03
 
-## Syllabus Overview
+These are personal study notes, not a complete syllabus. Check the current [official SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html) for exam scope and service updates.
 
+## Syllabus Overview
 
 ### Compute
 
 - EC2
 - Lambda
-- Elastic Beans
+- Elastic Beanstalk
 
 ### Storage
 
@@ -27,9 +28,9 @@
 
 - VPCs
 - Direct Connect
-- Route53
+- Route 53
 - API Gateway
-- AWS Global Accelator
+- AWS Global Accelerator
 
 ## Topic Notes
 
