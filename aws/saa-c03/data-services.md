@@ -20,21 +20,21 @@
 - Use to increase or scale read performance.
 - Great for read-heavy workloads and takes the load off to primary database for read-only workloads (e.g., Business Intelligence reporting jobs).
 - Automatic backup must be enabled in order to deploy a read replica.
-- SQL Server, Oracle, MySQL, PostgreSQL, MariaDB allow upto 5 read replicas to each DB instance.
+- MySQL, MariaDB, and PostgreSQL DB instances support up to 15 read replicas per source in the same Region. Oracle and SQL Server support up to 5; see [RDS read replica limits](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_CreateDBInstanceReadReplica.html) for engine-specific constraints.
 
 #### Amazon Aurora
 
 - 2 copies of data in each availability zone, with a minimum of 3 availability zone which makes it 6 copies of data.
-- 3 types of replicas available >> Aurora replicas, MySQL replicas and PostgreSQL replicas. Automated failover is only available with Aurora replicas.
+- Aurora Replicas share the cluster volume and can be promoted during failover. Aurora also supports cross-Region replication options; choose the replica type and configuration based on recovery needs.
 - Aurora has automated backup turned-on by default. Snapshots can be taken with Aurora and share with other AWS accounts.
 - Aurora serverless use for simple, cost effective option for infrequent intermittent or unpredictable workloads.
 
 #### Dynamo DB
 
 - Stored on SSD storage.
-- Spread across 3 geographically distinct data centers.
-- Eventually consistent reads (default). Consistency across all copies of data is reached within a second. Repeating a read after a short time should return the updated data. Best read performance.
-- Strongly consistent reads. A strongly consistent read returns a result that reflects all writes that received a successful repsonse prior to the end.
+- DynamoDB stores data redundantly across multiple Availability Zones in the selected Region.
+- Eventually consistent reads are the default for many read operations and may briefly return an older value after a write. Use a strongly consistent read where supported and required.
+- Strongly consistent reads return the latest value from a successful write completed before the read begins. They are supported for tables and local secondary indexes, not global secondary indexes.
 
 ##### Dynamo DB Transactions
 
@@ -80,7 +80,9 @@
 
 #### QLDB (Quantum Ledger Database)
 
-- Migrating immutable database, use cases will be QLDB.
+> **Service status:** Amazon QLDB support ended on July 31, 2025, and the service is no longer available. See the [AWS full shutdown notice](https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html).
+
+- Historically, QLDB provided a centralized ledger with a cryptographically verifiable transaction log.
 
 #### Timestream
 
@@ -91,23 +93,25 @@
 ### Redshift and EMR
 
 - While Redshift is a relational database, It's not a replacement for RDS in traditional application.
-- Redshift only support single-AZ deployments. Multiple clusters can be deployed in different AZs, but technically they are separate deployments. It's not highly available by default.
+- Redshift provisioned RA3 and RG clusters can use Multi-AZ deployments in supported Regions. Check current node-type and Region support in the [Redshift Multi-AZ guide](https://docs.aws.amazon.com/redshift/latest/mgmt/managing-cluster-multi-az.html).
 - EMR is made up of EC2 instances. This can employed with standard EC2 instance cost-saving measures.
 
 ### Kinesis, Athena and Glue
 
-- Kinesis is the only service with a real time response, solutions to processing or moving data.
-- SQS and Kinesis both can be Queues. SQS is easier and simpler and, Kinesis is faster and can store data up to a year.
-- Serverless SQL means Athena. Quering data from S3 using SQL that is what Athena is.
+- Kinesis Data Streams supports real-time streaming ingestion and processing. Choose it when a workload needs stream processing; it is not the only AWS service that can deliver near-real-time events.
+- SQS is a message queue; Kinesis Data Streams is a streaming service for ordered records. Kinesis retention can be configured for up to 365 days.
+- Athena is a serverless query service for analyzing data in sources such as Amazon S3 with SQL.
 - Glue is serverless ETL. It can help create Schema for data when paired with Athena.
 
-### QickSight OpenSearch or ElasticSearch
+### QuickSight and OpenSearch
 
 - QuickSight is go-to tool for creating dashboard for visualizing data.
-- OpenSearch is primarily used for analyzing log files and various documents, specially within an ETL process.
-- Amazon OpenSearch and Amazon ElasticSearch are the same service.
+- OpenSearch Service supports search and analytics workloads, including logs and document collections. It can be part of an analytics pipeline but is not an ETL tool by itself.
+- Amazon OpenSearch Service is the renamed successor to Amazon Elasticsearch Service. It is distinct from Elastic's Elasticsearch products.
 
 ### Data Pipeline
+
+> **Service status:** AWS Data Pipeline is no longer available to new customers. Existing customers can continue using it. AWS documents migration options including Glue, Step Functions, and MWAA in the [Data Pipeline migration guide](https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/migration.html).
 
 - It is a managed ETL service within AWS.
 - Implement automated workflows for movement and transformation of data.
@@ -142,11 +146,15 @@
 
 ### Amazon Forecast
 
-- Analyze time-series data and make predictions based on that analysis, use case will be Amazon Forecast.
+> **Availability:** AWS stopped accepting new Amazon Forecast customers on July 29, 2024. Existing customers can continue using the service; AWS points new forecasting work toward SageMaker Canvas.
+
+- Analyze time-series data and make predictions based on that analysis.
 
 ### Amazon Fraud Detector
 
-- Fraud detection machine learning model that is highly customized based on provided data.
+> **Availability:** AWS stopped accepting new Amazon Fraud Detector customers on November 7, 2025. Existing customers can continue using it. See [AWS availability guidance](https://docs.aws.amazon.com/frauddetector/latest/ug/frauddetector-availability-change.html).
+
+- Historically, it provided customized machine-learning models for online fraud detection.
 
 ### Transcribe
 
@@ -199,7 +207,9 @@
 
 ### Elastic Transcoder
 
-- Converting media files into an optimized format of a particular device, use case will be Elastic Transcode.
+> **Service status:** Support ended on November 13, 2025. AWS recommends migrating video transcoding workflows to [AWS Elemental MediaConvert](https://aws.amazon.com/mediaconvert/).
+
+- Elastic Transcoder was used to convert media files into formats optimized for playback on different devices.
 
 ### Kinesis Video Stream
 
