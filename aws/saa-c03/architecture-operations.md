@@ -6,17 +6,17 @@
 
 - CloudWatch is the main tool for anything alarm related.
 - Not everything go through CloudWatch but AWS standard should be watched by AWS config.
-- Standard metric is delivered every five minutes, while detail monitoring delivers data every one minute.
+- For EC2, basic monitoring publishes most default instance metrics every five minutes; detailed monitoring publishes them every minute. Status-check metrics are available every minute with basic monitoring too.
 
 ### Application Monitoring with CloudWatch Logs
 
 - CloudWatch logs is the place for application logs. EC2, On-Premises, Lambda, RDS and CloudTrail all integrate with this service.
 - SQL query on logs goes to CloudWatch Logs Insights.
-- Realtime logs means Kinesis over CloudWatch.
+- CloudWatch Logs subscriptions can stream matching log events to services such as Kinesis Data Streams, Data Firehose, or Lambda for downstream processing.
 
 ### Visualizing Data and Monitoring at Scale
 
-- Grafana might be best for visualization of container metrics. AWS managed service for correlation and visualization of container of IoT metrics, this might be best option.
+- Amazon Managed Grafana provides managed dashboards and visualization. Select it when Grafana-compatible dashboards fit the monitoring requirements; it is not limited to container or IoT metrics.
 - Monitoring container metrics at scale? The amazon managed service for Prometheus. Leverage this service for any Kubernetes-based metrics monitoring at scale. It can be amazon EKS cluster or self-managed cluster.
 - Grafan and Prometheus both are AWS managed service. AWS handles scaling and high availability for the user.
 
@@ -24,31 +24,31 @@
 
 ### High Availability
 
-- Always keep in mind the highly available option for AWS services.
+- Compare availability options against the workload's recovery objectives, failure modes, and cost requirements.
 - Appropriate situation for horizontal and vertical scaling.
 - Consider cost effectiveness.
-- Switching database in AWS is more easier than on-premise.
+- Managed AWS databases can reduce operational work, but migration effort and service constraints still need to be assessed.
 
 ### Auto Scaling
 
 - Auto Scaling group is only for EC2. Other services might have built-in option. But they aren't included in Auto Scaling Groups.
-- Get ahead of the workload. Whenever possible picking the solution as predictive rather than reactive.
+- Match scaling policy to the workload. Predictive scaling can help when demand patterns are predictable; reactive policies respond to current metrics.
 - Bake AMIs to reduce build times. To avoid long provisioning times by putting everything in an AMI. This is better than using user data, whenever possible.
-- Spread out. Making sure that auto scaling groups are spreaded out over multiple availabilty zones.
+- For higher availability, configure an Auto Scaling group to use subnets in multiple Availability Zones when the application and Region support it.
 - Steady state groups allow to create a situation where the failure of a legacy codebase or resource that can not be scaled can automatically recover from failure.
-- Elastic Load Balancers are essential for auto scaling groups. Making sure that health checks are on, otherwise instances won't be terminated or replaced when they fail health checks.
+- An Elastic Load Balancer is optional for an Auto Scaling group. If the group uses a load balancer, configure its health checks when the group should replace instances the load balancer reports as unhealthy.
 
 #### Database Scaling
 
 - RDS has the most database scaling options.
 - Horizontal scaling is usually preferred over vertical, can be reached by deploying read replica.
-- Dynamo DB scaling comes down to accesss patterns like for predictable workload auto/provisioned scaling, when it comes to unpredictable workload On-demand will be the choice.
+- Choose DynamoDB provisioned capacity with auto scaling for workloads where capacity can be managed against expected demand; on-demand capacity can suit less predictable traffic. Consider access patterns and cost before choosing.
 
 ## Decoupling Workflows
 
 ### Amazon SQS
 
-- SQS can duplicate messages. It is once in a while. So, if it is happening consistently, check for a misconfigured visibility timeout or if the developer failing to make the delete API call.
+- Amazon SQS Standard queues provide at-least-once delivery, so consumers must tolerate occasional duplicate messages. A short visibility timeout or failing to delete a processed message can also cause redelivery.
 - Queues aren't bi-directional. If there is need to return communication to the instance that sent message, then there is need a second queue.
 - Understanding the default values in SQS settings.
 - Messages stored in SQS only persist up to 14 days.
@@ -62,9 +62,7 @@
 
 #### AWS Batch
 
-- Batch workloads that is long-running > 15 minutes will be use case for AWS Batch.
-- Workloads that are requiring queues, use case is AWS Batch.
-- Alternative solutions for AWS lambda due to runtime requirements in that case AWS Batch is the suite.
+- AWS Batch is designed to queue and schedule batch jobs across managed compute resources. It can run jobs longer than Lambda's maximum runtime, but job duration alone does not determine whether Batch is the right choice.
 
 #### Amazon MQ
 
@@ -89,13 +87,13 @@
 - Talking about credentials and lambda, ensure to attaching role to the function.
 - S3, Kinesis, EventBridge (CloudWatch Events) are commonly can trigger a lambda function.
 - Can be allocated with max 10GB RAM and 15 minutes of runtime.
-- Any AWS API call can be a trigger to kick off EventBridge/CloudWatch Events rule to perform AWS lambda, which can even trigger any EventBridge rule. This is faster than trying to scrape from CloudTrail.
+- EventBridge can match supported service events directly or AWS API activity delivered through CloudTrail. CloudTrail-based rules depend on event type and logging configuration; they do not automatically capture every API call.
 
 ### Container and Images
 
 - Container management solution that runs in AWS and on-premise consider amazon EKS or EKS Anywhere.
 - Fargate can't work alone. In order to use fargate there must be use of ECS or EKS. Fargate is not a service by itself.
-- Containers are flexible. Containers can encompass just about any workload. Generally, it's preferred to use containers rather than EC2 on the exam.
+- Containers can package many kinds of workloads. Choose ECS, EKS, Fargate, or EC2 based on the workload's orchestration, operating-system, scaling, and control requirements.
 - Container starts with a Dockerfile, build an image, upload it to a repo, and then run it on a host.
 - Amazon ECR is the AWS-managed image registry. When AWS service needed for image storage or image vulnerability scanning.
 
@@ -175,15 +173,15 @@
 - Fullstack application hosted on AWS.
 - Enable developers to focus on coding not the infrastructure.
 - Supports frameworks like React, Angular, Vue; also static site generator Gatsby and Hugo.
-- Amplify support server side rendering like Next.js while S3 cannot perform static site generating.
+- Amplify can build and host supported web applications, including some server-side-rendered frameworks. S3 can host generated static files, but it does not build applications or execute server-side code.
 
 ### Device Farm
 
-- Automated or manual testing on physical, real phones or tablets use case will be Device Farm. Can be used with Android, IOS or other web applications.
+- AWS Device Farm provides automated and manual testing on real mobile devices and browser environments. Confirm current device and platform availability before planning a test run.
 
 ### Amazon Pinpoint
 
-- It enables to engage with customers with a large or small scale.
-- Pinpoint is geared toward marketing teams, business users, and sometime developers too.
-- Segments allow for targeted messages and audiences.
-- Leverage machine learning models to predict future engagements.
+> **Service status:** Amazon Pinpoint engagement features (endpoints, segments, campaigns, journeys, and analytics) reached end of support on October 30, 2026. Message APIs for SMS, voice, mobile push, OTP, and phone-number validation continue through AWS End User Messaging. See [AWS Pinpoint migration guidance](https://docs.aws.amazon.com/pinpoint/latest/userguide/migrate.html).
+
+- Historically, Pinpoint provided customer segmentation, campaigns, journeys, and analytics for multi-channel engagement.
+- Do not use these engagement features for a new design; choose a currently supported AWS service for the required messaging or campaign capability.
