@@ -3,38 +3,38 @@
 ## IAM(Identity and Access Management)
 
 - IAM is a Global Service.
-- Groups only contains users, not other groups.
-- ARN stands for amazon resource name.
-- Always give users minimum amount of access required to do their jobs.
-- Create groups and attach them to users, this is the best practice.
+- IAM groups can contain users, but cannot contain other groups.
+- ARN stands for Amazon Resource Name.
+- Follow the principle of least privilege: grant only the permissions needed for the task.
+- Use groups to manage shared permissions for IAM users when that fits the access model.
 
 ### Roles
 
-- Role is an identity in IAM that has specific permissions.
-- Roles are temporary which is preferred option for security purpose.
-- Roles provide access without the access key IDs and secret access keys by attaching it to ec2. This is the preferred method.
+- An IAM role is an identity with a set of permissions and a trust policy that defines who or what can assume it.
+- A role is not temporary, but the credentials issued when it is assumed are temporary.
+- Attach an instance profile with an IAM role to EC2 workloads that need AWS access instead of storing long-lived access keys on the instance.
 - Policies control a role's permissions.
 
 ## Security
 
 ### DDoS
 
-- A Distributed Denial of Service attack attemps to make webiste or application unavailable to end users.
-- Commond DDoS Layer 4 attacks are SYN floods or NTP amplification attacks.
-- Commond Layer 7 attacks include floods to GET/POST requests.
+- A distributed denial-of-service (DDoS) attack attempts to make a website or application unavailable to users.
+- Common Layer 3/4 attacks include SYN floods and amplification attacks.
+- Layer 7 attacks target application requests, such as floods of HTTP GET or POST requests.
 
 ### CloudTrail
 
-- CloudTrail is the CCTV for a AWS account. It logs API calls made to AWS account and stores in S3.
+- CloudTrail records AWS account activity, including management events by default. Data events must be selected separately. Trails can deliver logs to S3 and CloudWatch Logs; CloudTrail Lake can also store events.
 
 ### Shield
 
-- Shield protects against layer 3 and layer 4 DDoS attacks only.
-- Advance Shield costs 3000 USD per month. But it give dedicated 24/7 DDoS response team.
+- Shield Standard provides automatic protection against common network and transport layer DDoS attacks. Shield Advanced adds protections and application-layer capabilities when used with AWS WAF.
+- Shield Advanced starts at $3,000 per month per organization with a one-year commitment, plus usage charges. The subscription includes access to the Shield Response Team; check current [Shield pricing](https://aws.amazon.com/shield/pricing/) before estimating costs.
 
 ### WAF
 
-- WAF (Web Application Firewall) protects against layer 7 DDoS attacks as well as SQL injections and cross-site scripting.
+- AWS WAF filters web requests and can help mitigate application-layer attacks, SQL injection, and cross-site scripting.
 - Blocking specific countries or IPs can be achieved by AWS WAF.
 
 ### Firewall Manager
@@ -43,39 +43,36 @@
 
 ### GuardDuty
 
-- Uses AI to learn what normal behavior looks like in AWS account and alerts any abnormal or malicious behavior.
-- Updates a database of knows malicious domains using external feeds from third parties.
-- Monitors CloudTrail logs, VPC Flow logs and DNS logs.
-- Findings appear in GuardDuty dashboard. Amazon EventBridge can be use to trigger a Lambda function to address a threat.
+- GuardDuty analyzes supported account and workload data sources to identify suspicious activity and potential threats. It uses threat intelligence and machine-learning techniques.
+- Its data sources include CloudTrail management events, VPC Flow Logs, and DNS logs, with other protection plans adding sources such as S3 data events and runtime activity.
+- GuardDuty findings appear in the GuardDuty console and can be routed through EventBridge to start a response workflow, such as invoking Lambda.
 
 ### Macie
 
-- Macie uses AI to analyze data in S3 and helps identify PII, PHI, and financial data.
-- Great for HIPPA and GDPR compliance as well as preventing identity theft.
+- Macie analyzes S3 objects to discover sensitive data such as personally identifiable information and financial data.
+- Macie can support privacy and data-protection work, but using it does not by itself establish HIPAA or GDPR compliance.
 - Macie alerts can be sent to Amazon EventBridge and integrate with event management systems.
 - Automate remediation actions using other AWS services, such as Step Functions.
 
 ### Inspector
 
-- It use to perform vulnerability scans on both EC2 instances and VPCs.
-- These are called host assessments on EC2 and network assessments on VPCs.
-- Assessments can be run once, or alternatively weekly.
+- Amazon Inspector continuously scans supported EC2 instances, ECR container images, and Lambda functions for software vulnerabilities and unintended network exposure. EC2 scans include package vulnerabilities and network reachability; they are not one-time or weekly VPC assessments.
 
 ### KMS and CloudHSM
 
 #### AWS KMS
 
 - KMS is a managed service, makes it easy to create and control encryption keys that is use to encrypt data.
-- The service starts by requesting creation of CMK. Users control the lifecyle of the CMK as well as who can use or manage it.
+- KMS keys (formerly called customer master keys, or CMKs) are used to protect data-encryption keys and other cryptographic operations. Key policies and IAM policies control who can use or manage a key.
 - Shared tenancy of underlying hardware.
 - Has ability to automatic key rotation.
 - Automatic key generation.
 
-##### CMK
+##### KMS key material
 
-- 3 ways to generate CMKs. AWS creates the CMK for the user. The key material for a CMK is generated within hardware security modules (HSMs) managed by AWS KMS.
-- Import key material from user, own key management infraustructure and associate with a CMK.
-- Key material generated and used in an AWS CloudHSM cluster as the custom key store feature in AWS KMS.
+- KMS can generate and manage key material in AWS KMS HSMs.
+- A customer can import key material into a KMS key.
+- A KMS custom key store can use key material generated in an AWS CloudHSM cluster.
 
 ##### Permissions
 
@@ -99,8 +96,8 @@
 
 ### Parameter Store
 
-- For minimizing cost choose Parameter Store over Secrets Manager.
-- If there is need more than 10,000 parameters, key rotation or ability to generate passwords using CloudFormation then use case will be Secrets Manager.
+- Parameter Store standard parameters are available at no additional charge; advanced parameters incur charges and support higher limits. Compare cost and features for the workload.
+- Parameter Store supports up to 10,000 standard and 100,000 advanced parameters per account and Region. Choose Secrets Manager when managed secret rotation or secret-specific features are required, not only because a parameter count exceeds 10,000.
 
 ### Presigned URLs
 
@@ -111,13 +108,13 @@
 - Not explicitly allowed == implicitly denied.
 - Explicitly deny > everything else.
 - Only attach policies has effect.
-- AWS joins all applicable polices and Explicitly deny always wins.
+- AWS evaluates applicable policies together. An explicit deny overrides an allow; the effective result also depends on policy type and principal.
 - Policies are AWS managed and customer managed.
 
 ### AWS Certificate Manager
 
 - AWS Certificate Manager integrates with Elastic Load Balancing, CloudFront and API Gateway.
-- AWS Certificates Manager is free service that saves money and time. Automatically renews new SSL certificates and rotate the old certificates with supported AWS services.
+- Eligible public certificates provisioned through ACM are available without an additional certificate charge for supported integrated AWS services. ACM can renew eligible certificates automatically; it does not replace an application's full TLS configuration or compliance work.
 
 ### Audit Manager
 
@@ -131,7 +128,7 @@
 
 - User pool is a directories that provides sign-up and sign-in features of application.
 - Identity pool allows users to access other AWS services.
-- Identity pool and Users pool can be used seperately or together.
+- Cognito user pools and identity pools can be used separately or together: user pools handle user sign-in, while identity pools provide temporary AWS credentials to supported identities.
 
 ### Amazon Detective
 
@@ -149,27 +146,27 @@
 
 ### Organizations
 
-- Service Control Policies (SCPs) has the ultimate say as to whether an API call goes through. They are the only way to restrict what root account can do.
-- Centralized logs are always the right answer. CloudTrail offers support to log everything into a single AWS account.
+- Service control policies (SCPs) set the maximum permissions available to principals in member accounts; they do not grant permissions and do not affect the organization's management account. They can restrict the member account's root user.
+- Organization trails can deliver CloudTrail logs to a central S3 bucket, which helps with centralized auditing. Configure coverage, retention, access, and encryption to match the organization's requirements.
 - Isolating workloads into separate account is a great way to add more layers of security and controls. Avoid answers that lump everything together.
 
 #### AWS Config
 
 - Standardization, Any time a "rule" need to be set up for an account, using Config to check for the compliance.
-- Automate the Response, Config offers automatically remidiate problems using Automation documents or triggering a Lambda function.
+- AWS Config can trigger remediation actions, including Systems Manager Automation documents or Lambda functions, when a configured rule detects noncompliance.
 - Know What Changed, Config is the one-stop-shop to see what changed. It will provide a history of all of the architecture.
 
 #### Authentication
 
-- User management requires right tool. AWS SSO/IAM Identity Center for internal user management and Cognito for external user management.
+- Choose an identity service based on the users and access pattern. IAM Identity Center supports workforce access to AWS accounts and applications; Cognito supports identity features for customer-facing applications.
 - Active Directory is a Microsofts Directory service. If it is in the cloud then use case is Managed Microsoft AD. For on-premise AD's use case will be AD Connector.
-- Cross-account Role access is always better solution than creating unnecessary IAM credentials.
+- For cross-account access, an IAM role with temporary credentials is usually preferable to creating long-lived IAM user credentials in another account.
 
 #### AWS Cost Management
 
 - AWS Cost Management best practice is to using combination of Cost Explorer, AWS Budgets and tags.
 - Get ahead of problems by creating proactive alerts. When users get to the 80% threshold, telling someone via SNS.
-- Automating the response. Spending too much money? Shutting down some services. Always deciding how to remove the human interaction.
+- Cost alerts can notify operators when spending approaches a threshold. Automate shutdowns only for resources where the operational impact is understood and acceptable.
 - Detailed reports and exploring costs. This questions will usually involve AWS Cost and Usage Reports or Cost Explorer for in-depth reporting purposes.
 - Use AWS Compute Optimizer to generate recommendation on implementing more accurate compute sizes based on actual needs.
 
@@ -177,11 +174,11 @@
 
 - It's free but need a business or enterprise support plan to get most useful checks.
 - There are limits to trusted advisor. It's strictly auditing tool and it will not solve the problems by itself.
-- Autmote the response. Using EventBridge to kick off a lambda function to solve the problem.
+- Some Trusted Advisor findings can be routed through EventBridge to trigger an automated response; check that the specific check exposes the needed event.
 
 #### Account and Licenses
 
-- AWS Control Tower can be use to implement compliance and account governance within multi-account environments using automated account setup.
+- AWS Control Tower helps set up and govern a multi-account AWS environment with automated account provisioning and controls.
 - Leverage Preventive and Detective guardrails within AWS Control Tower. They are implemented via SCPs and AWS Config respectively.
 - AWS License Manager provides a simplified way to manage licenses from supported vendors to prevent license abuse and overcharges. It works on AWS and on-premises.
 
@@ -197,4 +194,4 @@
 #### AWS Health
 
 - AWS Health is a dashboard and service meant to provide notifications of both public and account-specific events within AWS.
-- Questions about service alerts or notifications of EC2 hardware maintainance reboots will leverage AWS Health in some manner. Can be automated with EvenBridge and kick-off lambda functions.
+- AWS Health reports public service events and account-specific operational events, including some EC2 maintenance notifications. Supported events can be routed through EventBridge for automation.
